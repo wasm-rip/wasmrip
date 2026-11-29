@@ -346,5 +346,13 @@
     "imageUrl": "img/mouthwashing.jpg",
     "porter": "apollo",
     "featured": true
+  },
+  {
+    "id": 51,
+    "name": "Rocket League",
+    "gameUrl": "files/rocketleague/index.html",
+    "imageUrl": "img/rocketleague.jpg",
+    "porter": "zay",
+    "featured": true
   }
 ]
