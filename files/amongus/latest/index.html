@@ -15,6 +15,7 @@
     .download-track{height:12px;overflow:hidden;border:1px solid #777;border-radius:8px}
     .download-fill{width:0;height:100%;background:#35d0ba;transition:width .12s linear}
     #error{margin-top:12px;color:#ff6961;white-space:pre-wrap}
+    #itch-fix{margin-top:10px;color:#8d8d8d;font-size:12px;min-height:1.2em}
   </style>
 </head>
 <body>
@@ -34,6 +35,7 @@
           <div class="download-track" role="progressbar" aria-label="Assets" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="assets-bar"><div class="download-fill" id="assets-fill"></div></div>
         </div>
     <div id="error"></div>
+    <div id="itch-fix" role="status"></div>
   </div></div>
   <script>
 
@@ -42,6 +44,14 @@
     const STREAMING_ASSETS = JSDELIVR + "/StreamingAssets";
     const LARGE_BUNDLE = "defaultlocalgroup_assets__db69efd6d6015cdfb90e3e77a7544e5b.bundle";
     const CACHE_REVISION = "7b6881186a73a3165ad7274b5e5dd31e3290cbfc-catalog1";
+
+    // Shadow Slime's itch.io login fix: the itch OAuth client id baked into
+    // global-metadata.dat was replaced by a working one. Both ids are 32
+    // characters, so the swap is byte-for-byte in place and every string-table
+    // offset inside AmongUsWeb.data stays valid. Disable with ?itchfix=0.
+    const ITCH_FIX_FROM = "b540c09027af92be32f79a4315d7226e";
+    const ITCH_FIX_TO = "96c70fe09de0457af2c6c0d59e6a6e3f";
+    const ITCH_FIX_ENABLED = new URLSearchParams(location.search).get("itchfix") !== "0";
     const STREAMING_FILES = [
       [
             "aa/AddressablesLink/link.xml",
@@ -81,6 +91,7 @@
     const loader = document.getElementById("loader");
     const statusText = document.getElementById("status");
     const errorText = document.getElementById("error");
+    const itchFixText = document.getElementById("itch-fix");
     const browserFetch = window.fetch.bind(window);
     const BrowserXMLHttpRequest = window.XMLHttpRequest;
     const preloadAbort = new AbortController();
@@ -363,6 +374,36 @@
       } finally { URL.revokeObjectURL(url); }
     }
 
+    const itchFixFrom = new TextEncoder().encode(ITCH_FIX_FROM);
+    const itchFixTo = new TextEncoder().encode(ITCH_FIX_TO);
+
+    function replaceInPlace(bytes, from, to) {
+      if (from.length !== to.length) throw new Error("itch fix replacement must keep byte length");
+      let hits = 0;
+      let pos = bytes.indexOf(from[0]);
+      while (pos !== -1) {
+        let match = true;
+        for (let i = 1; i < from.length; i++) {
+          if (bytes[pos + i] !== from[i]) { match = false; break; }
+        }
+        if (match) {
+          bytes.set(to, pos);
+          hits++;
+          pos += from.length;
+        } else {
+          pos += 1;
+        }
+        pos = bytes.indexOf(from[0], pos);
+      }
+      return hits;
+    }
+
+    async function applyItchFix(blob) {
+      const bytes = new Uint8Array(await blob.arrayBuffer());
+      const hits = replaceInPlace(bytes, itchFixFrom, itchFixTo);
+      return { blob: new Blob([bytes], {type:"application/octet-stream"}), hits };
+    }
+
     async function start() {
       renderDownloadProgress();
       const [dataBlob, wasmBlob, loaderBlob, frameworkBlob] = await Promise.all([
@@ -374,10 +415,25 @@
       ]);
       if (progressFrame !== null) { cancelAnimationFrame(progressFrame); progressFrame = null; }
       renderDownloadProgress();
+      let gameDataBlob = dataBlob;
+      if (ITCH_FIX_ENABLED) {
+        statusText.textContent = "Applying itch.io fix…";
+        try {
+          const patched = await applyItchFix(dataBlob);
+          gameDataBlob = patched.blob;
+          itchFixText.textContent = patched.hits > 0
+            ? "itch.io login fix applied (" + patched.hits + " client id" + (patched.hits === 1 ? "" : "s") + " patched)"
+            : "itch.io login fix not applied — game files changed";
+          if (patched.hits === 0) console.warn("[itch-fix] client id not found in AmongUsWeb.data; build may have changed");
+        } catch (error) {
+          itchFixText.textContent = "itch.io login fix failed: " + (error && error.message ? error.message : error);
+          console.error("[itch-fix]", error);
+        }
+      }
       statusText.textContent = "Starting game… 0%";
       await executeUnityLoader(loaderBlob);
       const config = {
-        dataUrl:URL.createObjectURL(dataBlob),
+        dataUrl:URL.createObjectURL(gameDataBlob),
         frameworkUrl:URL.createObjectURL(frameworkBlob),
         codeUrl:URL.createObjectURL(wasmBlob),
         streamingAssetsUrl:STREAMING_ASSETS,
