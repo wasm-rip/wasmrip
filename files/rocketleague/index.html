@@ -16,7 +16,7 @@
     #status { position: fixed; left: 16px; bottom: 12px; font: 13px "Clarity City", system-ui, sans-serif; color: #9a9a9a; pointer-events: none; }
     #fps { position: fixed; left: 8px; top: 6px; font: 600 13px ui-monospace, Consolas, monospace; color: #e8e8e8; background: #000a;
            padding: 2px 6px; border-radius: 4px; pointer-events: none; display: none; }
-    #account { position: fixed; inset: 0; display: grid; place-items: center; background: radial-gradient(ellipse at center, #10213f 0%, #000 70%);
+    #account { position: fixed; inset: 0; display: grid; place-items: center; align-content: center; gap: 16px; background: radial-gradient(ellipse at center, #10213f 0%, #000 70%);
                font: 15px "Clarity City", system-ui, sans-serif; color: #e8eefc; z-index: 10;
                -webkit-font-smoothing: antialiased; }
     #account .card { width: min(360px, calc(100vw - 32px)); padding: 28px 24px; border-radius: 12px; background: #0c1730e6;
@@ -41,6 +41,8 @@
     #account .notice { font-size: 12px; color: #b9c7e3; line-height: 1.45; padding: 10px 12px; border-radius: 8px; background: #050c1a; border: 1px solid #2c4a80; }
     #account .note a, #account a.link { color: #8fb6ff; }
     #account a.link { font-size: 13px; justify-self: start; }
+    #account a.venmo { display: flex; align-items: center; justify-content: center; gap: 8px; padding: 10px; border-radius: 8px; background: #008cff; color: #fff; font-weight: 600; text-align: center; text-decoration: none; }
+    #account a.venmo:hover { background: #0077d6; }
     #account .row { display: flex; justify-content: space-between; gap: 12px; }
     #account ol { margin: 0; padding-left: 18px; font-size: 13px; color: #c9d8f5; line-height: 1.5; }
   </style>
@@ -61,6 +63,11 @@
       <button type="submit" data-play>Play</button>
       <div class="hint"></div>
       <div class="id"></div>
+    </div>
+    <div class="card">
+      <h1>Help keep multiplayer online</h1>
+      <div class="notice">Multiplayer runs on servers I pay for, and so many people are playing that I had to pay $10 this month to keep it running. If you can, a donation keeps the matches going. Thank you!</div>
+      <a class="venmo" href="https://venmo.com/amber2d" target="_blank" rel="noopener"><svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="currentColor" d="M42.3 2L28.5 4.8c.8 1.9 1.4 4.1 1.4 7.4 0 6-4.2 14.8-7.7 20.4L18.5 3 3.3 4.5l7 41.5h17.4c7.7-10 17-24.3 17-35.2 0-3.4-.8-6.1-2.4-8.8z"/></svg>Donate on Venmo: @amber2d</a>
     </div>
   </form>
   <script type="text/plain" id="uew-game">
