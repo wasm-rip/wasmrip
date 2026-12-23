@@ -1,0 +1,14 @@
+# Members:
+* Shayder
+* Crakers
+* Cirsius
+* NotRexed
+* sexyplanton
+* gurtmuncher
+* reeyuki
+* slqnt
+* dasher
+* crax
+* zay
+* 98006
+* apollo
